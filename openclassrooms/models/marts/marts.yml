@@ -1,0 +1,230 @@
+
+version: 2
+
+models:
+  - name: enrollment_by_age
+    description: >
+      Age-group composition of OC Data students per year, benchmarked against
+      the French population age structure (INSEE) for the same year. One row
+      per (year_path_started, age_group).
+    columns:
+      - name: year_path_started
+        description: Year the track started (2022-2025).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+      - name: age_group
+        description: Age band of the student, aligned with the INSEE age bands.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '20-24 ans'
+                  - '25-29 ans'
+                  - '30-34 ans'
+                  - '35-39 ans'
+                  - '40-44 ans'
+                  - '45-49 ans'
+                  - '50-54 ans'
+                  - '55-59 ans'
+                  - '60 ans ou plus'
+      - name: n_enrollments
+        description: Number of OC students in this age band, for this year.
+        data_tests:
+          - not_null
+      - name: oc_pct
+        description: Share (%) this age band represents among OC students that year.
+        data_tests:
+          - not_null
+      - name: france_pct
+        description: Share (%) this age band represents in the French population that year (INSEE).
+        data_tests:
+          - not_null
+      - name: gap_points
+        description: >
+          oc_pct minus france_pct, in percentage points. Positive means the age
+          band is over-represented at OC compared to the French population.
+        data_tests:
+          - not_null
+
+  - name: enrollment_by_gender
+    description: >
+      Gender composition of OC Data students per year, benchmarked against the
+      French population (INSEE) for the same year. Restricted to declared
+      gender (F/M) so OC and France shares are computed on the same basis;
+      'Not assigned' volumes are covered separately in enrollment_by_year.
+      One row per (year_path_started, gender).
+    columns:
+      - name: year_path_started
+        description: Year the track started (2022-2025).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+      - name: gender
+        description: Declared gender (F / M only — 'Not assigned' is excluded here).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: n_enrollments
+        description: Number of OC students of this declared gender, for this year.
+        data_tests:
+          - not_null
+      - name: oc_pct
+        description: Share (%) this gender represents among OC students with a declared gender that year.
+        data_tests:
+          - not_null
+      - name: france_pct
+        description: Share (%) this gender represents in the French population that year (INSEE).
+        data_tests:
+          - not_null
+      - name: gap_points
+        description: >
+          oc_pct minus france_pct, in percentage points. Positive means the
+          gender is over-represented at OC compared to the French population.
+        data_tests:
+          - not_null
+
+  - name: enrollment_by_region
+    description: >
+      Regional composition of OC Data students per year, benchmarked against
+      each region's share of the French adult (20+) population (INSEE) for
+      the same year. Built with a full outer join so a region with French
+      population but no OC students that year (e.g. Corse) still appears,
+      with oc_pct and n_enrollments coalesced to 0. One row per
+      (year_path_started, region).
+    columns:
+      - name: year_path_started
+        description: Year the track started (2022-2025).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+      - name: region
+        description: >
+          Region of residence, aligned with OpenClassrooms labels
+          (overseas territories grouped under 'DROM').
+        data_tests:
+          - not_null
+      - name: n_enrollments
+        description: Number of OC students from this region, for this year. 0 if none.
+        data_tests:
+          - not_null
+      - name: oc_pct
+        description: Share (%) this region represents among OC students that year. 0 if no OC students.
+        data_tests:
+          - not_null
+      - name: france_pct
+        description: Share (%) this region represents in the French adult population that year (INSEE).
+        data_tests:
+          - not_null
+      - name: gap_points
+        description: >
+          oc_pct minus france_pct, in percentage points. Positive means the
+          region is over-represented at OC compared to the French population
+          (e.g. Île-de-France).
+        data_tests:
+          - not_null
+
+  - name: enrollment_by_year
+    description: >
+      Total OC Data enrollments per year with year-over-year change, to track
+      overall growth of the program independently of any demographic split.
+      One row per year_path_started.
+    columns:
+      - name: year_path_started
+        description: Year the track started (2022-2025).
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+      - name: number_enrollments
+        description: Total number of OC students who started that year, all demographics combined.
+        data_tests:
+          - not_null
+      - name: previous_year_enrollments
+        description: >
+          number_enrollments from the prior year, via LAG(). Null for the
+          first year in the series (2022), since there is no prior year.
+      - name: pct_change_vs_previous_year
+        description: >
+          Percentage change in enrollments versus the previous year. Null for
+          the first year in the series (2022).
+
+  - name: enrollment_frequency
+    description: >
+      Distribution of how many times each student enrolled across the 4
+      tracked years (2022-2025). user_id is used only internally to group
+      rows and never appears in the output. One row per distinct enrollment
+      count.
+    columns:
+      - name: times_enrolled
+        description: Number of years (2022-2025) a given student enrolled in the Data track.
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+      - name: n_students
+        description: Number of distinct students who enrolled that many times.
+        data_tests:
+          - not_null
+
+  - name: finalized_dataset
+    description: >
+      The single tidy deliverable dataset: stacks enrollment_by_age,
+      enrollment_by_gender and enrollment_by_region into one long table of
+      (dimension, category, year -> OC share, France benchmark, gap). Fully
+      aggregated with no individual rows and no user_id (GDPR). This is the
+      analysis-ready table exported as the final .csv deliverable and the
+      source for the presentation's charts. One row per
+      (dimension, category, year_path_started).
+    columns:
+      - name: dimension
+        description: Which demographic split this row belongs to.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['age', 'gender', 'region']
+      - name: category
+        description: >
+          The value within the dimension (e.g. '30-34 ans' for age,
+          'F' for gender, 'Île-de-France' for region).
+        data_tests:
+          - not_null
+      - name: year_path_started
+        description: Year the track started (2022-2025).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+      - name: n_enrollments
+        description: Number of OC students in this category, for this year.
+        data_tests:
+          - not_null
+      - name: oc_pct
+        description: Share (%) this category represents among OC students that year.
+        data_tests:
+          - not_null
+      - name: france_pct
+        description: Share (%) this category represents in the French population that year (INSEE).
+        data_tests:
+          - not_null
+      - name: gap_points
+        description: >
+          oc_pct minus france_pct, in percentage points. Positive means the
+          category is over-represented at OC compared to the French population.
+        data_tests:
+          - not_null

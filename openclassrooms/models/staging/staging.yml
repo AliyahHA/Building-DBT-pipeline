@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: stg_students
+    description: >
+      Cleaned and typed internal OpenClassrooms students data. One row per
+      enrollment (student x year). Missing gender is standardized to 'Not specified'.
+    columns:
+      - name: user_id
+        description: Pseudonymized student identifier. NOT unique — a student can appear in several years.
+        data_tests:
+          - not_null
+      - name: path_category_name
+        description: Category of the track followed by the student.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Data']
+      - name: age_group
+        description: Age group of the student at the start of the track.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '20-24 ans'
+                  - '25-29 ans'
+                  - '30-34 ans'
+                  - '35-39 ans'
+                  - '40-44 ans'
+                  - '45-49 ans'
+                  - '50-54 ans'
+                  - '55-59 ans'
+                  - '60 ans ou plus'
+      - name: gender
+        description: Declared gender, standardized to F / M / Not assigned.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'M', 'Not assigned']
+      - name: region
+        description: Region of residence of the student.
+        data_tests:
+          - not_null
+      - name: year_path_started
+        description: Year the track started (2022-2025).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+
+  - name: stg_insee_population
+    description: >
+      Cleaned INSEE population reference, aligned to the OpenClassrooms schema
+      (region and age labels). One row per region x gender x year x age_group.
+      Aggregate rows and the 5 DROM components are removed.
+    columns:
+      - name: year
+        description: Calendar year (2022-2025).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2022, 2023, 2024, 2025]
+      - name: region
+        description: Region, mapped to OpenClassrooms labels.
+        data_tests:
+          - not_null
+      - name: gender
+        description: Gender (F / M).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: age_group
+        description: Age band, mapped to OpenClassrooms labels.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '20-24 ans'
+                  - '25-29 ans'
+                  - '30-34 ans'
+                  - '35-39 ans'
+                  - '40-44 ans'
+                  - '45-49 ans'
+                  - '50-54 ans'
+                  - '55-59 ans'
+                  - '60 ans ou plus'
+      - name: population
+        description: Population headcount for that region/gender/year/age cell.
+        data_tests:
+          - not_null

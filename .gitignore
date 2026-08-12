@@ -1,0 +1,7 @@
+venv/
+openclassrooms/target/
+openclassrooms/logs/
+logs/
+~$*.pptx
+*.pyc
+__pycache__/
