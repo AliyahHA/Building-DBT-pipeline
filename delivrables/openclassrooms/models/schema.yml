@@ -1,0 +1,37 @@
+
+version: 2
+
+sources:
+
+  - name: openclassroom_students
+    description: Raw student data for OpenClassrooms
+    database: openclassrooms_db
+    schema: students_data
+    tables:
+      - name: students
+        description: One row per enrolled student
+        columns:
+          - name: USER_ID
+            description: Unique technical identifier for the student.
+            data_type: varchar
+
+          - name: PATH_CATEGORY_NAME
+            description: Category of the learning path followed by the student.
+            data_type: varchar
+
+          - name: AGE_GROUP
+            description: Student's age group at the time they started the learning path.
+            data_type: varchar
+
+          - name: GENDER
+            description: Student's self-declared gender.
+            data_type: varchar
+
+          - name: REGION
+            description: Student's region of residence.
+            data_type: varchar
+
+
+          - name: YEAR_PATH_STARTED
+            description: Year the student started the learning path
+            data_type: number
