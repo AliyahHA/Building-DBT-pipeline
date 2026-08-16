@@ -13,20 +13,34 @@
     materialized='table'
 ) }}
 
-select 'age' as dimension, age_group as category,
-       year_path_started, n_enrollments, oc_pct, france_pct, gap_points
-from {{ ref('enrollment_by_age') }}
+with long_format as (
 
-union all
+    select 'age' as dimension, age_group as category,
+           year_path_started, n_enrollments, oc_pct, france_pct, gap_points
+    from {{ ref('enrollment_by_age') }}
 
-select 'gender' as dimension, gender as category,
-       year_path_started, n_enrollments, oc_pct, france_pct, gap_points
-from {{ ref('enrollment_by_gender') }}
+    union all
 
-union all
+    select 'gender' as dimension, gender as category,
+           year_path_started, n_enrollments, oc_pct, france_pct, gap_points
+    from {{ ref('enrollment_by_gender') }}
 
-select 'region' as dimension, region as category,
-       year_path_started, n_enrollments, oc_pct, france_pct, gap_points
-from {{ ref('enrollment_by_region') }}
+    union all
 
+    select 'region' as dimension, region as category,
+           year_path_started, n_enrollments, oc_pct, france_pct, gap_points
+    from {{ ref('enrollment_by_region') }}
+
+)
+
+select
+    case when dimension = 'age'    then category end as age,
+    case when dimension = 'gender' then category end as gender,
+    case when dimension = 'region' then category end as region,
+    year_path_started,
+    n_enrollments,
+    oc_pct,
+    france_pct,
+    gap_points
+from long_format
 order by dimension, category, year_path_started

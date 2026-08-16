@@ -182,27 +182,45 @@ models:
 
   - name: finalized_dataset
     description: >
-      The single tidy deliverable dataset: stacks enrollment_by_age,
-      enrollment_by_gender and enrollment_by_region into one long table of
-      (dimension, category, year -> OC share, France benchmark, gap). Fully
-      aggregated with no individual rows and no user_id (GDPR). This is the
-      analysis-ready table exported as the final .csv deliverable and the
-      source for the presentation's charts. One row per
-      (dimension, category, year_path_started).
+      The single deliverable dataset: stacks enrollment_by_age,
+      enrollment_by_gender and enrollment_by_region into one wide table,
+      pivoting the (dimension, category) pair from age/gender/region label
+      columns into their own columns. Each row belongs to exactly one
+      demographic split, so exactly one of age/gender/region is populated
+      per row and the other two are null. Fully aggregated with no individual
+      rows and no user_id (GDPR). This is the analysis-ready table exported
+      as the final .csv deliverable and the source for the presentation's
+      charts. One row per (dimension, category, year_path_started).
     columns:
-      - name: dimension
-        description: Which demographic split this row belongs to.
+      - name: age
+        description: >
+          Age band for age-dimension rows (aligned with INSEE age bands);
+          null on gender/region rows.
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
-                values: ['age', 'gender', 'region']
-      - name: category
+                values:
+                  - '20-24 ans'
+                  - '25-29 ans'
+                  - '30-34 ans'
+                  - '35-39 ans'
+                  - '40-44 ans'
+                  - '45-49 ans'
+                  - '50-54 ans'
+                  - '55-59 ans'
+                  - '60 ans ou plus'
+      - name: gender
         description: >
-          The value within the dimension (e.g. '30-34 ans' for age,
-          'F' for gender, 'Île-de-France' for region).
+          Declared gender for gender-dimension rows (F/M only); null on
+          age/region rows.
         data_tests:
-          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: region
+        description: >
+          Region of residence for region-dimension rows; null on age/gender
+          rows.
       - name: year_path_started
         description: Year the track started (2022-2025).
         data_tests:
